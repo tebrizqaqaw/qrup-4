@@ -1,0 +1,41 @@
+renkler = {"Bank A": "#257de0", "Bank B": "#f47230", "Bank C": "#00b894",
+            "Bank D": "#f2a600", "Bank E": "#ee7fac", "Bank F": "#008a17"}
+kredit_faiz = (temiz[temiz["mehsul_tipi"] == "Kredit"]
+               .pivot(index="bank", columns="muddet_ay", values="illik_faiz"))
+emanet_faiz = (temiz[temiz["mehsul_tipi"] == "Əmanət"]
+               .pivot(index="bank", columns="muddet_ay", values="illik_faiz"))
+
+def xett_qrafiki(cedvel, basliq, fayl):
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    for bank in cedvel.index:
+        ax.plot(cedvel.columns, cedvel.loc[bank], marker="o", linewidth=2,
+                color=renkler.get(bank), label=bank)
+    ax.set_title(basliq)
+    ax.set_xlabel("Müddət (ay)")
+    ax.set_ylabel("İllik faiz (%)")
+    ax.set_xticks(cedvel.columns)
+    ax.grid(axis="y", alpha=0.3)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.legend(title="Bank")
+    fig.tight_layout()
+    fig.savefig(QOVLUQ / fayl, dpi=150)
+    plt.show()
+    plt.close(fig)
+
+xett_qrafiki(kredit_faiz, "Kredit faizi müddət üzrə", "qrafik1_kredit.png")
+xett_qrafiki(emanet_faiz, "Əmanət faizi müddət üzrə", "qrafik2_emanet.png")
+
+sirali = kredit_faiz[24].sort_values()
+fig, ax = plt.subplots(figsize=(8, 4.5))
+bars = ax.bar(sirali.index, sirali.values, color="#257de0", width=0.6)
+ax.bar_label(bars, fmt="%.1f%%", padding=3)
+ax.set_title("24 aylıq kredit faizləri")
+ax.set_ylabel("İllik faiz (%)")
+ax.grid(axis="y", alpha=0.3)
+ax.set_axisbelow(True)
+ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout()
+fig.savefig(QOVLUQ / "qrafik3_kredit_bar.png", dpi=150)
+plt.show()
+plt.close(fig)
+print("Qrafiklər yaradıldı: 3 ədəd.")
